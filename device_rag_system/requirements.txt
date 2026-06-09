@@ -1,0 +1,36 @@
+# ============================================================
+# requirements.txt —— 项目依赖清单
+# 安装方式：pip install -r requirements.txt
+# Python 版本要求：3.10 ~ 3.12
+# ============================================================
+
+# LangChain 核心框架
+langchain>=0.2.0,<0.4.0
+langchain-openai>=0.1.0,<0.3.0        # ChatOpenAI（用于兼容 DeepSeek 等 OpenAI 接口格式模型）
+langchain-community>=0.2.0,<0.4.0
+langchain-text-splitters>=0.2.0,<0.4.0  # RecursiveCharacterTextSplitter
+
+# 数据库驱动
+pymysql>=1.1.0                   # MySQL 连接驱动
+pymilvus>=2.4.0,<2.5.0           # Milvus Python SDK
+redis>=5.0.0                     # Redis 客户端
+
+# Web 框架
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9          # FastAPI POST 请求解析
+
+# 前端
+streamlit>=1.33.0
+
+# 文档解析
+PyPDF2>=3.0.0                    # PDF 解析（需求指定）
+pypdf>=4.0.0                     # PDF 解析（LangChain PyPDFLoader 依赖）
+python-docx>=1.1.0               # DOCX 解析
+docx2txt>=0.8                    # Docx2txtLoader 依赖
+
+# 嵌入模型（本地运行，DeepSeek 无 Embedding API）
+sentence-transformers>=3.0.0
+
+# 工具库
+requests>=2.31.0                 # HTTP 请求（Streamlit 调用后端接口）
