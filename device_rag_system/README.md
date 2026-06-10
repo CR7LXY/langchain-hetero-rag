@@ -102,7 +102,7 @@ docker exec -it device_rag_milvus curl -s http://localhost:9091/healthz
 # 方式1：通过 API 接口索引（推荐）
 # 先启动后端，再调用索引接口
 python main_fastapi.py &
-curl -X POST http://localhost:8000/api/reindex
+curl -X POST http://localhost:8001/api/reindex
 ```
 
 或使用 Python 脚本执行索引：
@@ -122,7 +122,7 @@ print('索引完成' if success else '索引失败')
 python main_fastapi.py
 ```
 
-后端启动在 `http://localhost:8000`，API 文档地址：`http://localhost:8000/docs`
+后端启动在 `http://localhost:8001`，API 文档地址：`http://localhost:8001/docs`
 
 ### Step 6：启动 Streamlit 前端（新终端窗口）
 

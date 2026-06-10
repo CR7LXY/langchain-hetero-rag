@@ -19,7 +19,7 @@ st.set_page_config(
 )
 
 # ==================== 后端 API 地址 ====================
-API_BASE_URL = "http://localhost:8000"
+API_BASE_URL = "http://localhost:8001"
 CHAT_API = f"{API_BASE_URL}/api/chat"
 RESET_API = f"{API_BASE_URL}/api/reset"
 
@@ -54,7 +54,7 @@ with st.sidebar:
             else:
                 st.error("重置失败，请检查后端服务是否正常运行")
         except requests.exceptions.ConnectionError:
-            st.error("无法连接后端服务，请确认 FastAPI 已启动（端口8000）")
+            st.error("无法连接后端服务，请确认 FastAPI 已启动（端口8001）")
 
     st.divider()
 

@@ -25,6 +25,7 @@ from config import (
     CHUNK_SIZE,
     CHUNK_OVERLAP,
     RETRIEVAL_TOP_K,
+    SIMILARITY_THRESHOLD,
     SUPPORTED_DOC_EXTENSIONS,
     EMBEDDING_MODEL_NAME,
     EMBEDDING_DEVICE,
@@ -199,26 +200,27 @@ class DocLoader:
             logger.error(f"连接 Milvus 失败：{e}")
             return None
 
-    def search_documents(self, query: str, top_k: int = RETRIEVAL_TOP_K) -> Tuple[List[Document], str]:
+    def search_documents(self, query: str, top_k: int = RETRIEVAL_TOP_K) -> Tuple[List[Document], str, float]:
         """
         向量相似度检索
         入参：
             query  (str) —— 用户查询文本
             top_k  (int) —— 返回的文档片段数量，默认4
         出参：
-            Tuple[List[Document], str] —— (相关文档片段列表, 去重后的来源文件名)
+            Tuple[List[Document], str, float] —— (相关文档片段列表, 去重后的来源文件名, 最佳匹配L2距离)
         """
         if self.vector_store is None:
             connected = self.connect_vector_store()
             if connected is None:
                 logger.error("Milvus 未连接，无法检索")
-                return [], ""
+                return [], "", float("inf")
 
         try:
             docs_with_scores = self.vector_store.similarity_search_with_score(
                 query, k=top_k
             )
             docs = [doc for doc, _ in docs_with_scores]
+            best_score = docs_with_scores[0][1] if docs_with_scores else float("inf")
 
             # 提取来源文件名（去重）
             sources = list(set(
@@ -226,12 +228,12 @@ class DocLoader:
             ))
             source_str = "、".join(sources) if sources else "未知来源"
 
-            logger.info(f"文档检索完成：查询='{query[:50]}...'，召回 {len(docs)} 条，来源={source_str}")
-            return docs, source_str
+            logger.info(f"文档检索完成：查询='{query[:50]}...'，召回 {len(docs)} 条，最佳分数={best_score:.4f}，来源={source_str}")
+            return docs, source_str, best_score
 
         except Exception as e:
             logger.error(f"文档检索失败：{e}", exc_info=True)
-            return [], ""
+            return [], "", float("inf")
 
     def index_all_documents(self) -> bool:
         """

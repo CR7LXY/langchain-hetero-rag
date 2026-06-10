@@ -70,6 +70,46 @@ class SQLProcessor:
         ])
         self._answer_chain = None  # 延迟绑定 llm
 
+    @staticmethod
+    def _clean_sql(raw_output: str) -> str:
+        """
+        清洗 LLM 生成的 SQL 输出，处理多种格式：
+        - 纯 SQLQuery: 前缀
+        - Markdown ```sql ... ``` 代码块
+        - 含解释文字的混合输出
+        入参：raw_output (str) —— LLM 原始输出
+        出参：str —— 纯 SQL 语句
+        """
+        text = raw_output.strip()
+
+        # 方式1：从 markdown 代码块中提取 SQL
+        # 匹配 ```sql 或 ``` 开头、``` 结尾的代码块
+        import re
+        md_pattern = r"```(?:sql)?\s*\n(.*?)\n```"
+        match = re.search(md_pattern, text, re.DOTALL | re.IGNORECASE)
+        if match:
+            sql = match.group(1).strip()
+            logger.info(f"从 Markdown 代码块提取 SQL")
+            return sql.rstrip(";").strip()
+
+        # 方式2：移除 "SQLQuery: " 前缀
+        if text.upper().startswith("SQLQUERY:"):
+            sql = text.split("\n", 1)[0]  # 取第一行
+            sql = sql[len("SQLQuery:"):].strip()
+            logger.info(f"从 SQLQuery 前缀提取 SQL")
+            return sql.rstrip(";").strip()
+
+        # 方式3：尝试提取以 SELECT 开头的行（纯 SQL）
+        select_match = re.search(r"(SELECT\b.*?)(?:;?\s*$)", text, re.DOTALL | re.IGNORECASE)
+        if select_match:
+            sql = select_match.group(1).strip()
+            logger.info(f"从文本中提取 SELECT 语句")
+            return sql.rstrip(";").strip()
+
+        # 兜底：返回原始文本（后续校验会拦截非 SELECT 的输出）
+        logger.warning(f"无法识别 SQL 格式，返回原始输出")
+        return text.rstrip(";").strip()
+
     def _ensure_connected(self):
         """确保数据库已连接，若未连接则建立连接"""
         if self.db is None:
@@ -100,8 +140,12 @@ class SQLProcessor:
         try:
             # 构建带上下文的查询输入
             query_input = {"question": question}
-            sql = self._write_query_chain.invoke(query_input)
-            logger.info(f"SQL 生成完成：{sql[:200]}...")
+            raw_output = self._write_query_chain.invoke(query_input)
+            logger.info(f"SQL 生成完成（原始）：{raw_output[:200]}...")
+
+            # 清洗 SQL：处理多种 LLM 输出格式
+            sql = self._clean_sql(raw_output)
+
         except Exception as e:
             logger.error(f"SQL 生成失败：{e}", exc_info=True)
             return "SQL 查询生成失败，请检查问题描述是否清晰", ""

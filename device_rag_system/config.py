@@ -48,6 +48,7 @@ EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "cpu")  # 如需 GPU 加速改�
 CHUNK_SIZE = 800        # 文本分片大小（字符数）
 CHUNK_OVERLAP = 100     # 相邻分片重叠大小
 RETRIEVAL_TOP_K = 4     # 向量检索默认返回 Top-K 文档片段
+SIMILARITY_THRESHOLD = 1.0  # 相似度阈值：最佳匹配的L2距离低于此值才认为相关（BGE归一化L2: 0=最相似, 2=最不相似）
 
 # 文档存放目录（相对于项目根目录）
 DOCS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs")
@@ -57,7 +58,7 @@ SUPPORTED_DOC_EXTENSIONS = (".txt", ".pdf", ".docx")
 
 # ==================== FastAPI 服务配置 ====================
 FASTAPI_HOST = os.getenv("FASTAPI_HOST", "0.0.0.0")
-FASTAPI_PORT = int(os.getenv("FASTAPI_PORT", "8000"))
+FASTAPI_PORT = int(os.getenv("FASTAPI_PORT", "8001"))
 
 # ==================== Streamlit 前端配置 ====================
 STREAMLIT_PORT = int(os.getenv("STREAMLIT_PORT", "8501"))

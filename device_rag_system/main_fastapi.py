@@ -32,6 +32,7 @@ from config import (
     ROUTE_DOC,
     ROUTE_SQL,
     ROUTE_MIX,
+    SIMILARITY_THRESHOLD,
     FASTAPI_HOST,
     FASTAPI_PORT,
 )
@@ -292,14 +293,16 @@ async def reindex_documents():
 async def _handle_doc_route(question: str) -> tuple:
     """
     链路1：纯文档 RAG 处理
-    - 向量检索 Milvus → 拼接 Prompt → LLM 生成回答 → 标注文档溯源
+    - 向量检索 Milvus → 相似度检查 → 拼接 Prompt → LLM 生成回答 → 标注文档溯源
     入参：question (str) —— 用户问题
     出参：tuple —— (answer, source)
     """
-    # Step 1: 向量检索
-    docs, doc_source = doc_loader.search_documents(question)
+    # Step 1: 向量检索（含相似度分数）
+    docs, doc_source, best_score = doc_loader.search_documents(question)
 
-    if not docs:
+    # Step 1.5: 相似度阈值检查 —— 最佳匹配分数过高说明问题与文档无关
+    if not docs or best_score > SIMILARITY_THRESHOLD:
+        logger.info(f"文档检索无相关结果（best_score={best_score:.4f} > threshold={SIMILARITY_THRESHOLD}），返回兜底回复")
         return "暂无相关信息，请更换问题重试", ""
 
     # Step 2: 拼接文档内容作为上下文

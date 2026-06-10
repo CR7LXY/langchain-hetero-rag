@@ -68,7 +68,7 @@ class MixProcessor:
         出参：(doc_context_text, doc_source, docs_list)
         """
         loop = asyncio.get_running_loop()
-        docs, source = await loop.run_in_executor(
+        docs, source, best_score = await loop.run_in_executor(
             None,
             self.doc_loader.search_documents,
             question,
